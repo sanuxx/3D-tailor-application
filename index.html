@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TailorPro Studio — Professional Pattern Drafting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --bg-deep:    #0e0f13;
+  --bg-panel:   #14161c;
+  --bg-mid:     #1c1f28;
+  --bg-surface: #232733;
+  --border:     #2e3245;
+  --border-hi:  #424869;
+  --text-1:     #e8e4dc;
+  --text-2:     #9a96a0;
+  --text-3:     #5c5970;
+  --accent:     #d4a853;
+  --accent2:    #5b8dd4;
+  --accent3:    #d45b8d;
+  --danger:     #d45b5b;
+  --success:    #5bd48d;
+  --viewport:   #f0ede8;
+  --vp-grid:    #ddd9d2;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --serif: 'Playfair Display', serif;
+  --radius: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg-deep);
+  color: var(--text-1);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  color: var(--text-1);
+}
+.logo em { color: var(--accent); font-style: italic; }
+.header-meta {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  gap: 20px;
+}
+.status-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  margin-right: 6px;
+  vertical-align: middle;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── MAIN LAYOUT ── */
+.app-layout {
+  display: grid;
+  grid-template-columns: 248px 1fr 256px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SIDEBARS ── */
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hi) transparent;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 2px; }
+.sidebar-right {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+
+.sb-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sb-title::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* FORM ELEMENTS */
+label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 5px;
+}
+select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-1);
+  font-family: var(--sans);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235c5970' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+select:focus { border-color: var(--accent); }
+
+.slider-row {
+  margin-bottom: 12px;
+}
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.slider-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+}
+input[type="range"] {
+  width: 100%;
+  height: 3px;
+  -webkit-appearance: none;
+  background: var(--bg-surface);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-panel);
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.2); }
+
+/* COLOR PICKER */
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+input[type="color"] {
+  width: 40px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  background: var(--bg-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.color-preview {
+  flex: 1;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-2);
+  transition: background 0.3s;
+}
+
+/* PRESET SWATCHES */
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.swatch {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.15s;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch.active { border-color: var(--text-1); }
+
+/* BUTTONS */
+.btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg-deep);
+  font-weight: 500;
+}
+.btn-primary:hover { background: #e0b85e; box-shadow: 0 4px 12px rgba(212,168,83,0.3); }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── CENTER VIEWPORT ── */
+.viewport {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-mid);
+  overflow: hidden;
+}
+.vp-tabs {
+  display: flex;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.vp-tab {
+  flex: 1;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: -1px;
+}
+.vp-tab:hover { color: var(--text-1); }
+.vp-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.vp-canvas-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+#three-canvas { display: block; width: 100% !important; height: 100% !important; }
+
+.vp-2d {
+  flex: 1;
+  overflow: auto;
+  display: none;
+  background: var(--viewport);
+  padding: 20px;
+}
+.vp-2d.active { display: flex; flex-wrap: wrap; gap: 16px; align-content: flex-start; }
+
+/* PATTERN BLOCK CARDS */
+.pattern-card {
+  background: white;
+  border: 1px solid var(--vp-grid);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 160px;
+}
+.pattern-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); border-color: #aaa; }
+.pattern-card.selected { border-color: #2c5c8b; box-shadow: 0 0 0 2px #2c5c8b40; }
+.pattern-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #666;
+  margin-top: 8px;
+  text-align: center;
+}
+.pattern-size {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: #aaa;
+  margin-top: 2px;
+}
+
+/* OVERLAY UI */
+.vp-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+.vp-badge {
+  background: rgba(14,15,19,0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.vp-badge span { color: var(--accent); }
+
+.vp-controls {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+  z-index: 5;
+}
+.vp-ctrl-btn {
+  width: 32px; height: 32px;
+  background: rgba(14,15,19,0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.vp-ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* LOADING */
+#loading {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-mid);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: opacity 0.5s;
+}
+.load-ring {
+  width: 36px; height: 36px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 14px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.load-txt {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* MATERIAL CARDS */
+.mat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.mat-card {
+  padding: 9px 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+  text-align: center;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mat-card .micon { font-size: 15px; }
+.mat-card:hover { border-color: var(--border-hi); color: var(--text-1); }
+.mat-card.active { border-color: var(--accent2); color: var(--accent2); background: rgba(91,141,212,0.06); }
+
+/* MEASUREMENT SUMMARY */
+.meas-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.meas-table td {
+  padding: 4px 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.meas-table td:first-child { color: var(--text-3); width: 55%; }
+.meas-table td:last-child { color: var(--accent); text-align: right; font-weight: 500; }
+
+/* EXPORT TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--success);
+  color: var(--bg-deep);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  z-index: 999;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TailorPro <em>Studio</em></div>
+  <div class="header-meta">
+    <span><span class="status-dot"></span>Engine Active</span>
+    <span id="hdr-garment">Casual Shirt — Female</span>
+    <span id="hdr-dims">H: 165cm · W: 68kg</span>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- ══ LEFT SIDEBAR ══ -->
+  <div class="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">Subject Sizing</div>
+
+      <label>Gender</label>
+      <select id="sel-gender" onchange="onGenderChange()">
+        <option value="female">Female</option>
+        <option value="male">Male</option>
+      </select>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <label style="margin:0">Age</label>
+          <span class="slider-val" id="lbl-age">28 yr</span>
+        </div>
+        <input type="range" id="sl-age" min="5" max="80" value="28" oninput="onMeasureChange()">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <label style="margin:0">Height</label>
+          <span class="slider-val" id="lbl-height">165 cm</span>
+        </div>
+        <input type="range" id="sl-height" min="100" max="210" value="165" oninput="onMeasureChange()">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <label style="margin:0">Build</label>
+          <span class="slider-val" id="lbl-build">Regular</span>
+        </div>
+        <input type="range" id="sl-build" min="0" max="4" step="1" value="2" oninput="onMeasureChange()">
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Garment Library</div>
+
+      <label>Style</label>
+      <select id="sel-garment" onchange="onGarmentChange()">
+        <!-- Populated by JS -->
+      </select>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <label style="margin:0">Hem Length</label>
+          <span class="slider-val" id="lbl-hem">100%</span>
+        </div>
+        <input type="range" id="sl-hem" min="40" max="160" value="100" oninput="onHemChange()">
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Body Measurements</div>
+      <table class="meas-table" id="meas-table">
+        <!-- Filled by JS -->
+      </table>
+    </div>
+
+    <div class="sb-section" style="margin-top:auto">
+      <div class="sb-title">Garment Info</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--text-2);line-height:1.8" id="garment-info">
+        Select a garment to see pattern details.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CENTER VIEWPORT ══ -->
+  <div class="viewport">
+    <div class="vp-tabs">
+      <button class="vp-tab active" id="tab-3d" onclick="switchTab('3d')">⬡ 3D Live Fitting</button>
+      <button class="vp-tab" id="tab-2d" onclick="switchTab('2d')">⊞ 2D Pattern Blocks</button>
+    </div>
+
+    <div class="vp-canvas-wrap" id="wrap-3d">
+      <div id="loading">
+        <div class="load-ring"></div>
+        <div class="load-txt">Initializing 3D Engine</div>
+      </div>
+      <canvas id="three-canvas"></canvas>
+
+      <div class="vp-overlay">
+        <div class="vp-badge" id="badge-garment">A-Line Dress</div>
+        <div class="vp-badge">Drag to rotate · Scroll to zoom</div>
+      </div>
+
+      <div class="vp-controls">
+        <button class="vp-ctrl-btn" title="Auto-rotate" id="btn-rot" onclick="toggleRotate()" style="font-size:16px">⟳</button>
+        <button class="vp-ctrl-btn" title="Reset camera" onclick="resetCam()" style="font-size:14px">⌖</button>
+        <button class="vp-ctrl-btn" title="Toggle wireframe" id="btn-wire" onclick="toggleWire()" style="font-size:11px">◫</button>
+      </div>
+    </div>
+
+    <div class="vp-2d" id="wrap-2d">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <!-- ══ RIGHT SIDEBAR ══ -->
+  <div class="sidebar sidebar-right">
+    <div class="sb-section">
+      <div class="sb-title">Fabric Color</div>
+
+      <div class="color-row">
+        <input type="color" id="col-picker" value="#3a6b9e" onchange="onColorChange(this.value)">
+        <div class="color-preview" id="col-preview" style="background:#3a6b9e20">
+          <span id="col-hex">#3A6B9E</span>
+        </div>
+      </div>
+
+      <div class="swatch-row" id="swatches">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Fabric Material</div>
+      <div class="mat-grid">
+        <div class="mat-card active" data-mat="cotton" onclick="onMatChange('cotton')">
+          <span class="micon">🌿</span>Matte Cotton
+        </div>
+        <div class="mat-card" data-mat="silk" onclick="onMatChange('silk')">
+          <span class="micon">✨</span>Glossy Silk
+        </div>
+        <div class="mat-card" data-mat="linen" onclick="onMatChange('linen')">
+          <span class="micon">🪨</span>Textured Linen
+        </div>
+        <div class="mat-card" data-mat="velvet" onclick="onMatChange('velvet')">
+          <span class="micon">💎</span>Velvet
+        </div>
+        <div class="mat-card" data-mat="denim" onclick="onMatChange('denim')">
+          <span class="micon">🔵</span>Denim
+        </div>
+        <div class="mat-card" data-mat="leather" onclick="onMatChange('leather')">
+          <span class="micon">🏅</span>Leather
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">2D Pattern Overview</div>
+      <div id="pattern-overview" style="font-family:var(--mono);font-size:9px;color:var(--text-2);line-height:1.9">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Actions</div>
+      <button class="btn btn-primary" onclick="exportData()" style="margin-bottom:8px">
+        ↓ Export Pattern Data
+      </button>
+      <button class="btn btn-ghost" onclick="switchTab('2d')">
+        ⊞ View 2D Patterns
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">✓ Pattern data exported to console</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// GARMENT LIBRARY
+// ═══════════════════════════════════════════════
+const GARMENTS = {
+  female: [
+    { id:'a-line',      name:'A-Line Dress',        blocks:['Bodice Front','Bodice Back','A-Line Skirt F','A-Line Skirt B','Sleeve L','Sleeve R'], info:'Classic A-line silhouette fitted at bodice, flares from hip.' },
+    { id:'sheath',      name:'Sheath / Pencil',      blocks:['Bodice Front','Bodice Back','Pencil Skirt F','Pencil Skirt B'], info:'Body-conscious pencil silhouette, fitted throughout.' },
+    { id:'ballgown',    name:'Grand Ballgown',        blocks:['Bodice Front','Bodice Back','Gore 1','Gore 2','Gore 3','Gore 4','Sleeve L','Sleeve R'], info:'Full princess seam bodice with volume gored skirt.' },
+    { id:'empire',      name:'Empire Waist',          blocks:['Empire Bodice F','Empire Bodice B','Skirt Panel F','Skirt Panel B','Sleeve L','Sleeve R'], info:'Seam sits just below bust, creates elongated leg line.' },
+    { id:'shift',       name:'Shift Dress',           blocks:['Front Panel','Back Panel','Pocket'], info:'Loose boxy silhouette with no waist definition.' },
+    { id:'mermaid',     name:'Mermaid / Trumpet',     blocks:['Bodice Front','Bodice Back','Hip Panel F','Hip Panel B','Trumpet Flare F','Trumpet Flare B'], info:'Fitted through hip then flares dramatically at knee.' },
+    { id:'peplum',      name:'Peplum Dress',          blocks:['Bodice Front','Bodice Back','Peplum Tier','Skirt F','Skirt B','Sleeve L','Sleeve R'], info:'Flounce at waist creates hourglass illusion.' },
+    { id:'maxi',        name:'Maxi Dress',            blocks:['Bodice Front','Bodice Back','Maxi Skirt F','Maxi Skirt B','Sleeve L','Sleeve R'], info:'Floor-length fluid silhouette.' },
+    { id:'wrap',        name:'Wrap Silhouette',       blocks:['Right Front','Left Front','Back Panel','Wrap Tie L','Wrap Tie R','Sleeve L','Sleeve R'], info:'V-neckline wrap with self-tie belt.' },
+    { id:'pinafore',    name:'Pinafore',               blocks:['Front Bib','Back Bib','Skirt F','Skirt B','Shoulder Strap L','Shoulder Strap R'], info:'Sleeveless layering piece over blouse or shirt.' },
+  ],
+  male: [
+    { id:'dress-shirt', name:'Fitted Dress Shirt',   blocks:['Front Yoke','Back Yoke','Collar Stand','Collar','Sleeve L','Sleeve R','Cuff L','Cuff R','Placket'], info:'Tailored shirt with curved hem and collar band.' },
+    { id:'polo',        name:'Casual Polo',           blocks:['Front Panel','Back Panel','Sleeve L','Sleeve R','Collar Rib'], info:'Knit collar polo with short sleeves.' },
+    { id:'tunic',       name:'Classic Tunic',         blocks:['Front Panel','Back Panel','Side Gusset L','Side Gusset R','Sleeve L','Sleeve R'], info:'Mid-thigh length with straight cut and side slits.' },
+    { id:'robe',        name:'Long Robe',             blocks:['Front L','Front R','Back Panel','Sleeve L','Sleeve R','Belt','Pocket L','Pocket R'], info:'Floor-length robe with sash and pockets.' },
+    { id:'blazer',      name:'Tailored Blazer',       blocks:['Front L','Front R','Back Panel','Side Body L','Side Body R','Sleeve L','Sleeve R','Lapel L','Lapel R','Welt Pocket'], info:'Structured blazer with notch lapel and patch pockets.' },
+    { id:'waistcoat',   name:'Waistcoat / Vest',      blocks:['Front L','Front R','Back Panel','Welt Pocket L','Welt Pocket R'], info:'Single-breasted tailored vest with back strap.' },
+    { id:'trench',      name:'Trench / Overcoat',     blocks:['Front L','Front R','Back Panel','Sleeve L','Sleeve R','Epaulette L','Epaulette R','Belt','Lapel L','Lapel R'], info:'Double-breasted overcoat with storm flap.' },
+    { id:'kurta',       name:'Traditional Kurta',     blocks:['Front Panel','Back Panel','Sleeve L','Sleeve R','Side Slit Gusset'], info:'Straight-cut collarless with side slits.' },
+    { id:'caftan',      name:'Loose Caftan',          blocks:['Front Panel','Back Panel','Wide Sleeve L','Wide Sleeve R'], info:'Very relaxed fit, wide sleeves, no waist shaping.' },
+    { id:'sweater',     name:'Pullover Sweater',      blocks:['Front Panel','Back Panel','Sleeve L','Sleeve R','Neckband','Cuff L','Cuff R','Hem Band'], info:'Classic pullover with ribbed cuffs, hem, and neckband.' },
+  ]
+};
+
+const SWATCHES = [
+  '#3a6b9e','#c94f2c','#2b8b5c','#8b5e3c',
+  '#7b4c8b','#2b8b8b','#d4a017','#1a1f2e',
+  '#c8b89a','#8b2c2c','#2c5c2c','#4a4a4a',
+  '#d45b8d','#5bd48d','#d45b5b','#e8dfd0'
+];
+
+const BUILD_NAMES = ['Slim','Athletic','Regular','Full','Heavy'];
+
+// ═══════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════
+const state = {
+  gender: 'female',
+  age: 28,
+  height: 165,
+  build: 2,  // 0-4
+  garment: 'a-line',
+  hem: 100,
+  color: '#3a6b9e',
+  material: 'cotton',
+  tab: '3d',
+  autoRotate: true,
+  wireframe: false,
+  selectedBlock: null,
+};
+
+// Derived measurements
+function getMeasurements() {
+  const { height, build, gender, age } = state;
+  const ageScale = age < 12 ? 0.65 : age < 18 ? 0.85 : 1.0;
+  const buildM = [0.88, 0.94, 1.0, 1.08, 1.16][build];
+  const base = height / 165;
+  const isFemale = gender === 'female';
+  return {
+    height,
+    bust:   Math.round((isFemale ? 90 : 96) * buildM * ageScale),
+    waist:  Math.round((isFemale ? 72 : 80) * buildM * ageScale),
+    hips:   Math.round((isFemale ? 96 : 94) * buildM * ageScale),
+    shoulder: Math.round((isFemale ? 38 : 44) * buildM * ageScale),
+    inseam: Math.round(80 * base * ageScale),
+    ageScale,
+    buildM,
+    hScale: base * ageScale,
+  };
+}
+
+// ═══════════════════════════════════════════════
+// THREE.JS SCENE
+// ═══════════════════════════════════════════════
+let scene, camera, renderer, orbitHandler;
+let garmentGroup, standGroup;
+let garmentMesh = [];
+let isDragging = false, prevMouse = {x:0,y:0};
+let camTheta = 0, camPhi = Math.PI/6, camDist = 9;
+
+function initThree() {
+  const canvas = document.getElementById('three-canvas');
+  const wrap = document.getElementById('wrap-3d');
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1c1f28);
+  scene.fog = new THREE.FogExp2(0x1c1f28, 0.04);
+
+  camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  updateCameraPos();
+
+  // Lights
+  const amb = new THREE.AmbientLight(0xf5f0e8, 0.4);
+  scene.add(amb);
+
+  const key = new THREE.DirectionalLight(0xffffff, 1.0);
+  key.position.set(5, 12, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048,2048);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 40;
+  key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+  key.shadow.camera.top = 10; key.shadow.camera.bottom = -2;
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0xd0e8ff, 0.5);
+  fill.position.set(-6, 4, -4);
+  scene.add(fill);
+
+  const back = new THREE.DirectionalLight(0xffe8d0, 0.3);
+  back.position.set(0, 6, -8);
+  scene.add(back);
+
+  // Floor — subtle
+  const floorGeo = new THREE.CircleGeometry(4, 64);
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1d26, roughness:0.95, metalness:0 });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI/2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Subtle grid
+  const grid = new THREE.GridHelper(8, 32, 0x252836, 0x252836);
+  grid.material.opacity = 0.5; grid.material.transparent = true;
+  scene.add(grid);
+
+  garmentGroup = new THREE.Group();
+  standGroup   = new THREE.Group();
+  scene.add(standGroup);
+  scene.add(garmentGroup);
+  buildStand();
+
+  // Mouse controls
+  canvas.addEventListener('mousedown', e => { isDragging = true; prevMouse = {x:e.clientX,y:e.clientY}; });
+  canvas.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevMouse.x, dy = e.clientY - prevMouse.y;
+    prevMouse = {x:e.clientX,y:e.clientY};
+    garmentGroup.rotation.y += dx * 0.012;
+    standGroup.rotation.y   += dx * 0.012;
+    camPhi = Math.max(0.05, Math.min(Math.PI/2, camPhi + dy * 0.006));
+    updateCameraPos();
+  });
+  canvas.addEventListener('mouseup', () => isDragging = false);
+  canvas.addEventListener('mouseleave', () => isDragging = false);
+  canvas.addEventListener('wheel', e => {
+    camDist = Math.max(3, Math.min(18, camDist + e.deltaY * 0.01));
+    updateCameraPos();
+  }, { passive: true });
+
+  // Touch
+  let lastTouch = null;
+  canvas.addEventListener('touchstart', e => { lastTouch = e.touches[0]; });
+  canvas.addEventListener('touchmove', e => {
+    if (!lastTouch) return;
+    const dx = e.touches[0].clientX - lastTouch.clientX;
+    const dy = e.touches[0].clientY - lastTouch.clientY;
+    lastTouch = e.touches[0];
+    garmentGroup.rotation.y += dx * 0.012;
+    standGroup.rotation.y   += dx * 0.012;
+    camPhi = Math.max(0.05, Math.min(Math.PI/2, camPhi + dy * 0.006));
+    updateCameraPos();
+  });
+
+  window.addEventListener('resize', resizeRenderer);
+  resizeRenderer();
+  buildScene();
+  animate();
+
+  setTimeout(() => {
+    const l = document.getElementById('loading');
+    l.style.opacity = '0';
+    setTimeout(() => l.style.display = 'none', 500);
+  }, 1000);
+}
+
+function updateCameraPos() {
+  const x = camDist * Math.sin(camTheta) * Math.cos(camPhi);
+  const y = camDist * Math.sin(camPhi) + 1.5;
+  const z = camDist * Math.cos(camTheta) * Math.cos(camPhi);
+  camera.position.set(x, y, z);
+  camera.lookAt(0, 2.0, 0);
+}
+
+function resizeRenderer() {
+  const wrap = document.getElementById('wrap-3d');
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (state.autoRotate && !isDragging) {
+    garmentGroup.rotation.y += 0.006;
+    standGroup.rotation.y   += 0.006;
+  }
+  renderer.render(scene, camera);
+}
+
+// ═══════════════════════════════════════════════
+// BUILD 3D SCENE
+// ═══════════════════════════════════════════════
+function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
+
+function buildScene() {
+  clearGroup(garmentGroup);
+  buildGarment();
+  updateBadge();
+}
+
+// Tailor's dress stand — thin pole + base, no body
+function buildStand() {
+  clearGroup(standGroup);
+  const m = getMeasurements();
+  const h = m.hScale;
+  const bM = m.buildM;
+  const isFem = state.gender === 'female';
+
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a2d3a, roughness: 0.3, metalness: 0.7 });
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e2028, roughness: 0.5, metalness: 0.6 });
+
+  // Vertical pole
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 4.2*h, 12), poleMat);
+  pole.position.y = 2.1*h;
+  standGroup.add(pole);
+
+  // Base disc
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.07, 32), baseMat);
+  base.position.y = 0.035;
+  base.receiveShadow = true;
+  standGroup.add(base);
+
+  // Base ring highlight
+  const baseRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.60, 0.012, 8, 48),
+    new THREE.MeshStandardMaterial({ color: 0xd4a853, roughness: 0.3, metalness: 0.8 })
+  );
+  baseRing.rotation.x = Math.PI/2;
+  baseRing.position.y = 0.07;
+  standGroup.add(baseRing);
+
+  // Shoulder crossbar
+  const shoulderW = m.shoulder / 38 * 0.44;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, shoulderW * 2, 10), poleMat);
+  bar.rotation.z = Math.PI/2;
+  bar.position.y = 3.8*h;
+  standGroup.add(bar);
+
+  [-1,1].forEach(s => {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), poleMat);
+    cap.position.set(s * shoulderW, 3.8*h, 0);
+    standGroup.add(cap);
+  });
+
+  // Ghost inner form (wireframe) — gives the dress volume/shape to sit on
+  const bustW  = m.bust  / 90  * (isFem ? 0.44 : 0.48) * bM;
+  const waistW = m.waist / 72  * (isFem ? 0.29 : 0.32) * bM;
+  const hipW   = m.hips  / 96  * (isFem ? 0.42 : 0.40) * bM;
+
+  const formSpline = new THREE.SplineCurve([
+    new THREE.Vector2(bustW * 0.25, 0),
+    new THREE.Vector2(bustW * 0.88, 0.1*h),
+    new THREE.Vector2(bustW,        0.4*h),
+    new THREE.Vector2(bustW * 0.94, 0.55*h),
+    new THREE.Vector2(waistW,       0.8*h),
+    new THREE.Vector2(hipW * 0.94,  1.1*h),
+    new THREE.Vector2(hipW,         1.4*h),
+    new THREE.Vector2(hipW * 0.92,  1.6*h),
+  ]);
+  const formPts = formSpline.getPoints(28);
+  const formGeo = new THREE.LatheGeometry(formPts, 24);
+  const formWire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(formGeo),
+    new THREE.LineBasicMaterial({ color: 0x3a3f55, opacity: 0.35, transparent: true })
+  );
+  formWire.position.y = 2.1*h;
+  standGroup.add(formWire);
+}
+
+function buildGarment() {
+  const m = getMeasurements();
+  const h = m.hScale;
+  const bM = m.buildM;
+  const hemF = state.hem / 100;
+  const isFem = state.gender === 'female';
+  const color = new THREE.Color(state.color);
+
+  const matProps = {
+    cotton:  { roughness: 0.92, metalness: 0.00 },
+    silk:    { roughness: 0.10, metalness: 0.15 },
+    linen:   { roughness: 1.00, metalness: 0.00 },
+    velvet:  { roughness: 0.95, metalness: 0.04 },
+    denim:   { roughness: 0.80, metalness: 0.02 },
+    leather: { roughness: 0.40, metalness: 0.30 },
+  };
+  const mp = matProps[state.material];
+  const gMat = new THREE.MeshStandardMaterial({ color, roughness: mp.roughness, metalness: mp.metalness, side: THREE.DoubleSide });
+  const accentColor = new THREE.Color(state.color).offsetHSL(0.05, -0.1, -0.15);
+  const aMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: mp.roughness * 0.9, metalness: mp.metalness, side: THREE.DoubleSide });
+
+  const bustW  = m.bust  / 90  * (isFem ? 0.46 : 0.50) * bM;
+  const waistW = m.waist / 72  * (isFem ? 0.31 : 0.34) * bM;
+  const hipW   = m.hips  / 96  * (isFem ? 0.44 : 0.42) * bM;
+
+  const addMesh = (geo, mat, x, y, z, ry=0) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = ry;
+    mesh.castShadow = true;
+    garmentGroup.add(mesh);
+    return mesh;
+  };
+
+  // For LatheGeometry: points defined top→bottom (shoulder y=0 → hem y=totalH)
+  // We flip scale.y=-1 and shift up by totalH so shoulder ends at correct world y
+  const addLathe = (pts, mat, baseY) => {
+    const geo = new THREE.LatheGeometry(pts, 32);
+    const mesh = new THREE.Mesh(geo, mat);
+    const totalH = pts[pts.length - 1].y;  // bottom of point array = hem
+    mesh.scale.y = -1;
+    // After flip: y=0 (shoulder) sits at baseY+totalH, y=totalH (hem) at baseY
+    // We want shoulder at baseY+totalH, so position at baseY+totalH
+    mesh.position.set(0, baseY + totalH, 0);
+    mesh.castShadow = true;
+    garmentGroup.add(mesh);
+    return mesh;
+  };
+
+  const gid = state.garment;
+  // shoulderY = where the neckline/top of garment sits on the stand
+  const shoulderY = 3.6 * h;
+
+  if (isFem) {
+    switch(gid) {
+      case 'a-line': {
+        // Bodice: shoulder(narrow) at y=0 → waist(narrow) at y=bodiceH
+        const bodiceH = 1.3 * h;
+        const bPts = [
+          new THREE.Vector2(bustW * 0.43 + 0.01, 0),
+          new THREE.Vector2(bustW * 0.45 + 0.01, bodiceH * 0.3),
+          new THREE.Vector2(waistW * 0.41 + 0.01, bodiceH * 0.75),
+          new THREE.Vector2(waistW * 0.43 + 0.01, bodiceH),
+        ];
+        addLathe(bPts, gMat, shoulderY - bodiceH);
+        // Skirt: waist at top → hem at bottom
+        const skirtH = 1.5 * hemF * h;
+        const sPts = [
+          new THREE.Vector2(waistW * 0.43, 0),
+          new THREE.Vector2(hipW * 0.52, skirtH * 0.4),
+          new THREE.Vector2(hipW * 0.67, skirtH * 0.75),
+          new THREE.Vector2(hipW * 0.78, skirtH),
+        ];
+        addLathe(sPts, gMat, shoulderY - bodiceH - skirtH);
+        addSleeves(gMat, bustW, h, 0.9, shoulderY - 0.1*h);
+        addCollar(aMat, bustW * 0.15, h, shoulderY);
+        break;
+      }
+      case 'sheath': {
+        const totalH = 2.0 * hemF * h;
+        const pts = [
+          new THREE.Vector2(bustW * 0.43, 0),
+          new THREE.Vector2(bustW * 0.45, totalH * 0.15),
+          new THREE.Vector2(waistW * 0.39, totalH * 0.40),
+          new THREE.Vector2(hipW * 0.41, totalH * 0.65),
+          new THREE.Vector2(hipW * 0.41, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addCollar(aMat, bustW * 0.15, h, shoulderY);
+        break;
+      }
+      case 'ballgown': {
+        const bodiceH = 1.0 * h;
+        const bPts = [
+          new THREE.Vector2(bustW * 0.45, 0),
+          new THREE.Vector2(bustW * 0.47, bodiceH * 0.3),
+          new THREE.Vector2(waistW * 0.41, bodiceH * 0.75),
+          new THREE.Vector2(waistW * 0.43, bodiceH),
+        ];
+        addLathe(bPts, gMat, shoulderY - bodiceH);
+        const ballH = 2.4 * hemF * h;
+        const waistY = shoulderY - bodiceH;
+        const gPts = [
+          new THREE.Vector2(waistW * 0.43, 0),
+          new THREE.Vector2(hipW * 0.72, ballH * 0.3),
+          new THREE.Vector2(hipW * 1.12, ballH * 0.65),
+          new THREE.Vector2(hipW * 1.32, ballH * 0.9),
+          new THREE.Vector2(hipW * 1.36, ballH),
+        ];
+        addLathe(gPts, gMat, waistY - ballH);
+        const uPts = [
+          new THREE.Vector2(waistW * 0.41, 0),
+          new THREE.Vector2(hipW * 1.02, ballH * 0.6),
+          new THREE.Vector2(hipW * 1.22, ballH),
+        ];
+        addLathe(uPts, aMat, waistY - ballH);
+        addSleeves(gMat, bustW, h, 0.7, shoulderY - 0.1*h);
+        addCollarBandeau(aMat, bustW * 0.42, h, shoulderY - bodiceH);
+        break;
+      }
+      case 'empire': {
+        const empireH = 0.35 * h;
+        const ePts = [
+          new THREE.Vector2(bustW * 0.45, 0),
+          new THREE.Vector2(bustW * 0.47, empireH * 0.6),
+          new THREE.Vector2(bustW * 0.43, empireH),
+        ];
+        addLathe(ePts, gMat, shoulderY - empireH);
+        const skirtH = 2.0 * hemF * h;
+        const empireSeamY = shoulderY - empireH;
+        const skPts = [
+          new THREE.Vector2(bustW * 0.43, 0),
+          new THREE.Vector2(hipW * 0.49, skirtH * 0.35),
+          new THREE.Vector2(hipW * 0.57, skirtH),
+        ];
+        addLathe(skPts, gMat, empireSeamY - skirtH);
+        addSleeves(gMat, bustW, h, 0.9, shoulderY - 0.1*h);
+        break;
+      }
+      case 'shift': {
+        const totalH = 1.7 * hemF * h;
+        const pts = [
+          new THREE.Vector2(bustW * 0.47, 0),
+          new THREE.Vector2(bustW * 0.48, totalH * 0.3),
+          new THREE.Vector2(bustW * 0.48, totalH * 0.7),
+          new THREE.Vector2(bustW * 0.47, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        break;
+      }
+      case 'mermaid': {
+        const totalH = 2.2 * hemF * h;
+        const pts = [
+          new THREE.Vector2(bustW * 0.44, 0),
+          new THREE.Vector2(bustW * 0.46, totalH * 0.14),
+          new THREE.Vector2(waistW * 0.40, totalH * 0.34),
+          new THREE.Vector2(hipW * 0.42, totalH * 0.55),
+          new THREE.Vector2(hipW * 0.41, totalH * 0.68),
+          new THREE.Vector2(hipW * 0.43, totalH * 0.73),
+          new THREE.Vector2(hipW * 0.63, totalH * 0.82),
+          new THREE.Vector2(hipW * 0.80, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addCollar(aMat, bustW * 0.14, h, shoulderY);
+        break;
+      }
+      case 'peplum': {
+        const bodiceH = 1.0 * h;
+        const bPts = [
+          new THREE.Vector2(bustW * 0.44, 0),
+          new THREE.Vector2(bustW * 0.46, bodiceH * 0.3),
+          new THREE.Vector2(waistW * 0.39, bodiceH * 0.75),
+          new THREE.Vector2(waistW * 0.41, bodiceH),
+        ];
+        addLathe(bPts, gMat, shoulderY - bodiceH);
+        const waistY = shoulderY - bodiceH;
+        const pepH = 0.42 * h;
+        const pPts = [
+          new THREE.Vector2(waistW * 0.41, 0),
+          new THREE.Vector2(hipW * 0.57, pepH * 0.55),
+          new THREE.Vector2(hipW * 0.64, pepH),
+        ];
+        addLathe(pPts, aMat, waistY - pepH);
+        const skirtH = 1.2 * hemF * h;
+        const skPts = [
+          new THREE.Vector2(waistW * 0.41, 0),
+          new THREE.Vector2(hipW * 0.43, skirtH * 0.5),
+          new THREE.Vector2(hipW * 0.45, skirtH),
+        ];
+        addLathe(skPts, gMat, waistY - skirtH);
+        addSleeves(gMat, bustW, h, 0.9, shoulderY - 0.1*h);
+        break;
+      }
+      case 'maxi': {
+        const totalH = 2.8 * hemF * h;
+        const pts = [
+          new THREE.Vector2(bustW * 0.44, 0),
+          new THREE.Vector2(bustW * 0.46, totalH * 0.11),
+          new THREE.Vector2(waistW * 0.40, totalH * 0.28),
+          new THREE.Vector2(hipW * 0.43, totalH * 0.44),
+          new THREE.Vector2(hipW * 0.51, totalH * 0.65),
+          new THREE.Vector2(hipW * 0.55, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, bustW, h, 1.0, shoulderY - 0.1*h);
+        addCollar(aMat, bustW * 0.14, h, shoulderY);
+        break;
+      }
+      case 'wrap': {
+        const totalH = 1.9 * hemF * h;
+        const pts = [
+          new THREE.Vector2(bustW * 0.45, 0),
+          new THREE.Vector2(bustW * 0.47, totalH * 0.16),
+          new THREE.Vector2(waistW * 0.37, totalH * 0.40),
+          new THREE.Vector2(hipW * 0.49, totalH * 0.68),
+          new THREE.Vector2(hipW * 0.55, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, bustW, h, 1.0, shoulderY - 0.1*h);
+        break;
+      }
+      case 'pinafore': {
+        const totalH = 1.8 * hemF * h;
+        const pts = [
+          new THREE.Vector2(bustW * 0.45, 0),
+          new THREE.Vector2(bustW * 0.47, totalH * 0.22),
+          new THREE.Vector2(bustW * 0.46, totalH * 0.44),
+          new THREE.Vector2(hipW * 0.51, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        // Shoulder straps
+        const strapGeo = new THREE.BoxGeometry(0.06, 0.7*h, 0.04);
+        [-1,1].forEach(s => {
+          const m2 = new THREE.Mesh(strapGeo, aMat);
+          m2.position.set(s * bustW * 0.28, shoulderY - 0.35*h, 0);
+          garmentGroup.add(m2);
+        });
+        break;
+      }
+    }
+  } else {
+    // ── MALE GARMENTS ──
+    const mBustW  = bustW;
+    const mWaistW = waistW;
+    switch(gid) {
+      case 'dress-shirt': {
+        const totalH = 1.4 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.49, 0),
+          new THREE.Vector2(mBustW * 0.51, totalH * 0.28),
+          new THREE.Vector2(mWaistW * 0.45, totalH * 0.60),
+          new THREE.Vector2(mWaistW * 0.45, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.1, shoulderY - 0.1*h);
+        addCollar(aMat, mBustW * 0.15, h, shoulderY);
+        addCuffs(aMat, mBustW, h, shoulderY);
+        addButtons(aMat, mBustW, h, shoulderY, totalH);
+        break;
+      }
+      case 'polo': {
+        const totalH = 1.1 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.49, 0),
+          new THREE.Vector2(mBustW * 0.51, totalH * 0.36),
+          new THREE.Vector2(mWaistW * 0.45, totalH * 0.77),
+          new THREE.Vector2(mWaistW * 0.45, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 0.45, shoulderY - 0.1*h);
+        addCollar(aMat, mBustW * 0.14, h, shoulderY);
+        break;
+      }
+      case 'tunic': {
+        const totalH = 1.5 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.51, 0),
+          new THREE.Vector2(mBustW * 0.52, totalH * 0.33),
+          new THREE.Vector2(mBustW * 0.52, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.0, shoulderY - 0.1*h);
+        break;
+      }
+      case 'robe': {
+        const totalH = 2.4 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.51, 0),
+          new THREE.Vector2(mBustW * 0.52, totalH * 0.21),
+          new THREE.Vector2(mBustW * 0.53, totalH * 0.42),
+          new THREE.Vector2(mBustW * 0.53, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.1, shoulderY - 0.1*h);
+        // Belt at waist level
+        const beltY = shoulderY - 0.9*h;
+        const beltGeo = new THREE.CylinderGeometry(mBustW * 0.53 + 0.02, mBustW * 0.53 + 0.02, 0.08*h, 28, 1, true);
+        const bm = new THREE.Mesh(beltGeo, aMat);
+        bm.position.y = beltY;
+        garmentGroup.add(bm);
+        break;
+      }
+      case 'blazer': {
+        const totalH = 1.3 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.53, 0),
+          new THREE.Vector2(mBustW * 0.55, totalH * 0.30),
+          new THREE.Vector2(mWaistW * 0.47, totalH * 0.62),
+          new THREE.Vector2(mBustW * 0.53, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.0, shoulderY - 0.1*h);
+        addLapels(aMat, mBustW, h, shoulderY);
+        addButtons(aMat, mBustW, h, shoulderY, totalH);
+        break;
+      }
+      case 'waistcoat': {
+        const totalH = 1.2 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.50, 0),
+          new THREE.Vector2(mBustW * 0.52, totalH * 0.33),
+          new THREE.Vector2(mWaistW * 0.45, totalH * 0.63),
+          new THREE.Vector2(mWaistW * 0.44, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addLapels(aMat, mBustW, h, shoulderY);
+        addButtons(aMat, mBustW, h, shoulderY, totalH);
+        break;
+      }
+      case 'trench': {
+        const totalH = 2.0 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.56, 0),
+          new THREE.Vector2(mBustW * 0.58, totalH * 0.20),
+          new THREE.Vector2(mBustW * 0.55, totalH * 0.40),
+          new THREE.Vector2(mBustW * 0.57, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.2, shoulderY - 0.1*h);
+        addLapels(aMat, mBustW, h, shoulderY);
+        // Storm flap
+        const sfGeo = new THREE.BoxGeometry(mBustW * 0.8, 0.15*h, 0.06);
+        const sf = new THREE.Mesh(sfGeo, aMat);
+        sf.position.set(0, shoulderY - 0.8*h, mBustW * 0.58 + 0.02);
+        garmentGroup.add(sf);
+        addButtons(aMat, mBustW, h, shoulderY, totalH);
+        break;
+      }
+      case 'kurta': {
+        const totalH = 1.8 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.52, 0),
+          new THREE.Vector2(mBustW * 0.53, totalH * 0.28),
+          new THREE.Vector2(mBustW * 0.53, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.0, shoulderY - 0.1*h);
+        addPlacketNeck(aMat, mBustW, h, shoulderY);
+        break;
+      }
+      case 'caftan': {
+        const totalH = 1.8 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.61, 0),
+          new THREE.Vector2(mBustW * 0.62, totalH * 0.28),
+          new THREE.Vector2(mBustW * 0.63, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addWideSleeves(gMat, mBustW, h, shoulderY);
+        break;
+      }
+      case 'sweater': {
+        const totalH = 1.2 * hemF * h;
+        const pts = [
+          new THREE.Vector2(mBustW * 0.53, 0),
+          new THREE.Vector2(mBustW * 0.55, totalH * 0.33),
+          new THREE.Vector2(mWaistW * 0.47, totalH * 0.67),
+          new THREE.Vector2(mWaistW * 0.46, totalH),
+        ];
+        addLathe(pts, gMat, shoulderY - totalH);
+        addSleeves(gMat, mBustW, h, 1.0, shoulderY - 0.1*h);
+        // Ribbed hem band
+        const hemBandGeo = new THREE.CylinderGeometry(mWaistW * 0.47 + 0.01, mWaistW * 0.47 + 0.01, 0.12*h, 24, 1, true);
+        const hb = new THREE.Mesh(hemBandGeo, aMat);
+        hb.position.y = shoulderY - totalH + 0.06*h;
+        garmentGroup.add(hb);
+        addTurtleneck(aMat, mBustW * 0.14, h, shoulderY);
+        break;
+      }
+    }
+  }
+
+  // Wireframe overlay
+  if (state.wireframe) {
+    garmentGroup.children.forEach(m => {
+      if (m.isMesh) {
+        const edges = new THREE.EdgesGeometry(m.geometry);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xd4a853, opacity: 0.3, transparent: true }));
+        line.position.copy(m.position);
+        line.rotation.copy(m.rotation);
+        line.scale.copy(m.scale);
+        garmentGroup.add(line);
+      }
+    });
+  }
+}
+
+// ── GARMENT HELPERS ──
+function addSleeves(mat, bustW, h, len, topY) {
+  // Sleeves hang DOWN from shoulder — points from top (armhole) to cuff
+  const pts = [
+    new THREE.Vector2(0.115*h, 0),
+    new THREE.Vector2(0.10*h, len*h*0.5),
+    new THREE.Vector2(0.09*h, len*h),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 14);
+  [-1,1].forEach(s => {
+    const m2 = new THREE.Mesh(geo, mat);
+    // scale.y=-1 flips so cuff is at bottom, armhole at top
+    m2.scale.y = -1;
+    m2.position.set(s * (bustW + 0.14), topY + len*h, 0);
+    m2.rotation.z = s * 0.18;
+    m2.castShadow = true;
+    garmentGroup.add(m2);
+  });
+}
+
+function addWideSleeves(mat, bustW, h, topY) {
+  const pts = [
+    new THREE.Vector2(0.22*h, 0),
+    new THREE.Vector2(0.20*h, 0.6*h),
+    new THREE.Vector2(0.18*h, 1.0*h),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 14);
+  [-1,1].forEach(s => {
+    const m2 = new THREE.Mesh(geo, mat);
+    m2.scale.y = -1;
+    m2.position.set(s*(bustW+0.20), topY + 1.0*h, 0);
+    m2.rotation.z = s * 0.3;
+    m2.castShadow = true;
+    garmentGroup.add(m2);
+  });
+}
+
+function addCollar(mat, r, h, topY) {
+  const geo = new THREE.TorusGeometry(r, 0.04*h, 8, 32);
+  const m2 = new THREE.Mesh(geo, mat);
+  m2.position.y = topY + 0.06*h;
+  m2.rotation.x = Math.PI/2;
+  garmentGroup.add(m2);
+}
+
+function addCollarBandeau(mat, r, h, waistY) {
+  const geo = new THREE.CylinderGeometry(r * 0.95, r * 0.95, 0.18*h, 24, 1, true);
+  const m2 = new THREE.Mesh(geo, mat);
+  m2.position.y = waistY + 0.09*h;
+  garmentGroup.add(m2);
+}
+
+function addPolo(mat, r, h, topY) {
+  const geo = new THREE.CylinderGeometry(r, r*1.1, 0.24*h, 16, 1, true);
+  const m2 = new THREE.Mesh(geo, mat);
+  m2.position.y = topY + 0.12*h;
+  garmentGroup.add(m2);
+}
+
+function addTurtleneck(mat, r, h, topY) {
+  const geo = new THREE.CylinderGeometry(r, r*1.05, 0.28*h, 16, 1, true);
+  const m2 = new THREE.Mesh(geo, mat);
+  m2.position.y = topY + 0.14*h;
+  garmentGroup.add(m2);
+}
+
+function addPlacketNeck(mat, bustW, h, topY) {
+  const geo = new THREE.BoxGeometry(0.08, 0.35*h, bustW*0.52+0.01);
+  const m2 = new THREE.Mesh(geo, mat);
+  m2.position.set(0, topY - 0.18*h, 0);
+  garmentGroup.add(m2);
+}
+
+function addCuffs(mat, bustW, h, topY) {
+  const geo = new THREE.CylinderGeometry(0.085*h, 0.085*h, 0.1*h, 12, 1, true);
+  [-1,1].forEach(s => {
+    const m2 = new THREE.Mesh(geo, mat);
+    m2.position.set(s*(bustW+0.14), topY - 1.15*h, 0);
+    garmentGroup.add(m2);
+  });
+}
+
+function addButtons(mat, bustW, h, topY, totalH) {
+  const btnGeo = new THREE.SphereGeometry(0.025*h, 8, 8);
+  const btnMat = new THREE.MeshStandardMaterial({ color: 0x1a1f2e, roughness:0.3, metalness:0.7 });
+  const startY = topY - 0.15*h;
+  const step = totalH * 0.18;
+  for (let i=0; i<5; i++) {
+    const btn = new THREE.Mesh(btnGeo, btnMat);
+    btn.position.set(0, startY - i*step, bustW*0.53);
+    garmentGroup.add(btn);
+  }
+}
+
+function addLapels(mat, bustW, h, topY) {
+  [-1,1].forEach(s => {
+    const geo = new THREE.BoxGeometry(0.22, 0.55*h, 0.06);
+    const m2 = new THREE.Mesh(geo, mat);
+    m2.position.set(s*0.15, topY - 0.5*h, bustW*0.54 + 0.01);
+    m2.rotation.z = -s * 0.35;
+    garmentGroup.add(m2);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// 2D PATTERN GENERATION (SVG)
+// ═══════════════════════════════════════════════
+function generatePatterns() {
+  const wrap = document.getElementById('wrap-2d');
+  wrap.innerHTML = '';
+
+  const gid = state.garment;
+  const gender = state.gender;
+  const all = GARMENTS[gender];
+  const entry = all.find(g => g.id === gid);
+  if (!entry) return;
+
+  const m = getMeasurements();
+  const blocks = entry.blocks;
+
+  blocks.forEach((name, i) => {
+    const card = document.createElement('div');
+    card.className = 'pattern-card';
+    card.onclick = () => {
+      document.querySelectorAll('.pattern-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    };
+
+    const svgEl = buildPatternSVG(name, m, i);
+    card.appendChild(svgEl);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'pattern-label';
+    lbl.textContent = name;
+    card.appendChild(lbl);
+
+    const sz = document.createElement('div');
+    sz.className = 'pattern-size';
+    sz.textContent = getBlockDimensions(name, m);
+    card.appendChild(sz);
+
+    wrap.appendChild(card);
+  });
+}
+
+function getBlockDimensions(name, m) {
+  const n = name.toLowerCase();
+  if (n.includes('bodice') || n.includes('front') || n.includes('back')) {
+    return `~${Math.round(m.bust/4)}×${Math.round(m.height*0.35)}cm`;
+  }
+  if (n.includes('sleeve')) return `~${Math.round(m.shoulder*0.85)}×${Math.round(m.inseam*0.55)}cm`;
+  if (n.includes('skirt') || n.includes('gore') || n.includes('panel')) {
+    return `~${Math.round(m.hips/4)}×${Math.round(m.height*0.45)}cm`;
+  }
+  if (n.includes('collar') || n.includes('cuff')) return `~${Math.round(m.shoulder*0.4)}×8cm`;
+  return `~${Math.round(m.bust/6)}×${Math.round(m.height*0.1)}cm`;
+}
+
+const BLOCK_COLORS = [
+  '#e8f4ff','#fff8e8','#f0ffe8','#ffe8f4',
+  '#e8fff8','#f4e8ff','#ffe8e8','#e8f4e8',
+  '#fff4e8','#e8e8ff',
+];
+
+function buildPatternSVG(name, m, idx) {
+  const W = 140, H = 160;
+  const n = name.toLowerCase();
+  const c = BLOCK_COLORS[idx % BLOCK_COLORS.length];
+  const stroke = '#333';
+  const dashStroke = '#888';
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // Background
+  const bg = document.createElementNS(ns, 'rect');
+  bg.setAttribute('width', W); bg.setAttribute('height', H);
+  bg.setAttribute('fill', c); bg.setAttribute('rx', '4');
+  svg.appendChild(bg);
+
+  // Gridlines
+  for (let x = 10; x < W; x += 10) {
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', x); l.setAttribute('y1', 0);
+    l.setAttribute('x2', x); l.setAttribute('y2', H);
+    l.setAttribute('stroke', '#ddd'); l.setAttribute('stroke-width', '0.5');
+    svg.appendChild(l);
+  }
+  for (let y = 10; y < H; y += 10) {
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', 0); l.setAttribute('y1', y);
+    l.setAttribute('x2', W); l.setAttribute('y2', y);
+    l.setAttribute('stroke', '#ddd'); l.setAttribute('stroke-width', '0.5');
+    svg.appendChild(l);
+  }
+
+  // Seam allowance line (dashed, outer)
+  const SA = 12; // seam allowance px
+  const addPath = (d, fill, strokeC, sw, dash='') => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', fill);
+    p.setAttribute('stroke', strokeC);
+    p.setAttribute('stroke-width', sw);
+    if (dash) p.setAttribute('stroke-dasharray', dash);
+    svg.appendChild(p);
+    return p;
+  };
+
+  const addLine = (x1,y1,x2,y2,c,w,dash='') => {
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1',x1); l.setAttribute('y1',y1);
+    l.setAttribute('x2',x2); l.setAttribute('y2',y2);
+    l.setAttribute('stroke',c); l.setAttribute('stroke-width',w);
+    if (dash) l.setAttribute('stroke-dasharray', dash);
+    svg.appendChild(l);
+  };
+
+  const addText = (x,y,txt,sz,col,anchor='middle') => {
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x',x); t.setAttribute('y',y);
+    t.setAttribute('font-size', sz); t.setAttribute('fill', col);
+    t.setAttribute('text-anchor', anchor);
+    t.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    t.textContent = txt;
+    svg.appendChild(t);
+  };
+
+  // Render different block shapes based on name
+  const pad = 16;
+
+  if (n.includes('bodice') || n.includes('front panel') || n.includes('back panel') || n.includes('yoke')) {
+    // Bodice trapezoid shape
+    const x1=pad+SA, y1=pad+SA, x2=W-pad-SA, y2=pad+SA;
+    const x3=W-pad-SA-10, y3=H-pad-SA;
+    const x4=pad+SA+10, y4=H-pad-SA;
+    addPath(`M${x1},${y1} Q${W/2},${y1-8} ${x2},${y2} L${x3},${y3} Q${W/2},${y3+6} ${x4},${y4} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    // SA dashed
+    addPath(`M${x1-SA},${y1-SA} Q${W/2},${y1-SA-8} ${x2+SA},${y2-SA} L${x3+SA},${y3+SA} Q${W/2},${y3+SA+6} ${x4-SA},${y4+SA} Z`,
+      'none', dashStroke, 0.8, '4 3');
+    // Grain line
+    addLine(W/2, pad+SA+10, W/2, H-pad-SA-10, '#c44', 1, '6 3');
+    addText(W/2, H/2, '↑ GRAIN', 7, '#c44');
+    addText(W/2, y1+15, name.toUpperCase(), 7, '#555');
+  }
+  else if (n.includes('sleeve')) {
+    // Sleeve cap oval
+    const cx=W/2, topY=pad+SA, botY=H-pad-SA;
+    const capH = 45;
+    addPath(`M${cx-36},${topY+capH} Q${cx-45},${topY+capH/2} ${cx},${topY} Q${cx+45},${topY+capH/2} ${cx+36},${topY+capH} L${cx+30},${botY} Q${cx},${botY+5} ${cx-30},${botY} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    addPath(`M${cx-36-SA*0.7},${topY+capH} Q${cx-45-SA},${topY+capH/2} ${cx},${topY-SA} Q${cx+45+SA},${topY+capH/2} ${cx+36+SA*0.7},${topY+capH} L${cx+30+SA*0.7},${botY+SA*0.5} Q${cx},${botY+SA} ${cx-30-SA*0.7},${botY+SA*0.5} Z`,
+      'none', dashStroke, 0.8, '4 3');
+    addLine(cx, topY+8, cx, botY-8, '#c44', 1, '6 3');
+    addText(cx, H/2, '↑ GRAIN', 7, '#c44');
+    addText(cx, topY+capH+16, name.toUpperCase(), 7, '#555');
+  }
+  else if (n.includes('skirt') || n.includes('gore') || n.includes('maxi') || n.includes('trumpet') || n.includes('hip panel')) {
+    // A-line skirt shape
+    const x1=pad+SA+20, x2=W-pad-SA-20;
+    const x3=pad+SA, x4=W-pad-SA;
+    const topY=pad+SA, botY=H-pad-SA;
+    addPath(`M${x1},${topY} Q${W/2},${topY-5} ${x2},${topY} Q${x4+4},${(topY+botY)/2} ${x4},${botY} Q${W/2},${botY+5} ${x3},${botY} Q${pad-4},${(topY+botY)/2} ${x1},${topY} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    addPath(`M${x1-SA*0.5},${topY-SA} Q${W/2},${topY-SA-5} ${x2+SA*0.5},${topY-SA} Q${x4+SA+4},${(topY+botY)/2} ${x4+SA},${botY+SA} Q${W/2},${botY+SA+5} ${x3-SA},${botY+SA} Q${pad-SA-4},${(topY+botY)/2} ${x1-SA*0.5},${topY-SA} Z`,
+      'none', dashStroke, 0.8, '4 3');
+    addLine(W/2, topY+8, W/2, botY-8, '#c44', 1, '6 3');
+    addText(W/2, H/2, '↑ GRAIN', 7, '#c44');
+    addText(W/2, topY+16, name.toUpperCase(), 7, '#555');
+  }
+  else if (n.includes('collar') || n.includes('lapel')) {
+    const y1=pad+SA+30, y2=H-pad-SA-30;
+    addPath(`M${pad+SA},${y1} Q${W/2},${y1-12} ${W-pad-SA},${y1} L${W-pad-SA+8},${y2} Q${W/2},${y2+8} ${pad+SA-8},${y2} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    addPath(`M${pad+SA-SA},${y1-SA} Q${W/2},${y1-SA-12} ${W-pad-SA+SA},${y1-SA} L${W-pad-SA+8+SA},${y2+SA} Q${W/2},${y2+SA+8} ${pad+SA-8-SA},${y2+SA} Z`,
+      'none', dashStroke, 0.8, '4 3');
+    addLine(W/2, y1+8, W/2, y2-8, '#c44', 1, '6 3');
+    addText(W/2, H/2, '↑ GRAIN', 7, '#c44');
+    addText(W/2, y1+16, name.toUpperCase(), 7, '#555');
+  }
+  else if (n.includes('cuff') || n.includes('band') || n.includes('strap') || n.includes('placket') || n.includes('tie')) {
+    const y1=pad+SA+50, y2=H-pad-SA-50;
+    addPath(`M${pad+SA},${y1} L${W-pad-SA},${y1} L${W-pad-SA},${y2} L${pad+SA},${y2} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    addPath(`M${pad},${y1-SA} L${W-pad},${y1-SA} L${W-pad},${y2+SA} L${pad},${y2+SA} Z`,
+      'none', dashStroke, 0.8, '4 3');
+    addLine(W/2, y1+6, W/2, y2-6, '#c44', 1, '6 3');
+    addText(W/2, (y1+y2)/2+3, name.toUpperCase(), 7, '#555');
+  }
+  else if (n.includes('pocket')) {
+    const cx=W/2;
+    addPath(`M${cx-28},${pad+SA+40} Q${cx},${pad+SA+30} ${cx+28},${pad+SA+40} L${cx+30},${H-pad-SA-40} Q${cx},${H-pad-SA-30} ${cx-30},${H-pad-SA-40} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    addText(W/2, H/2, name.toUpperCase(), 7, '#555');
+  }
+  else {
+    // Generic panel
+    addPath(`M${pad+SA},${pad+SA} Q${W/2},${pad+SA-6} ${W-pad-SA},${pad+SA} L${W-pad-SA+6},${H-pad-SA} Q${W/2},${H-pad-SA+6} ${pad+SA-6},${H-pad-SA} Z`,
+      'rgba(255,255,255,0.6)', stroke, 1.5);
+    addPath(`M${pad},${pad} Q${W/2},${pad-6} ${W-pad},${pad} L${W-pad+6},${H-pad} Q${W/2},${H-pad+6} ${pad-6},${H-pad} Z`,
+      'none', dashStroke, 0.8, '4 3');
+    addLine(W/2, pad+SA+8, W/2, H-pad-SA-8, '#c44', 1, '6 3');
+    addText(W/2, H/2, '↑ GRAIN', 7, '#c44');
+    addText(W/2, pad+SA+18, name.toUpperCase(), 7, '#555');
+  }
+
+  // Notch marks
+  addLine(W/2-2, pad+4, W/2+2, pad+SA-2, stroke, 1.5);
+  addLine(W/2-2, H-pad-4, W/2+2, H-pad-SA+2, stroke, 1.5);
+
+  return svg;
+}
+
+// ═══════════════════════════════════════════════
+// UI UPDATE FUNCTIONS
+// ═══════════════════════════════════════════════
+function updateMeasurementTable() {
+  const m = getMeasurements();
+  const rows = [
+    ['Height', `${m.height} cm`],
+    ['Bust / Chest', `${m.bust} cm`],
+    ['Waist', `${m.waist} cm`],
+    ['Hips', `${m.hips} cm`],
+    ['Shoulder', `${m.shoulder} cm`],
+    ['Inseam', `${m.inseam} cm`],
+    ['Build', BUILD_NAMES[state.build]],
+  ];
+  document.getElementById('meas-table').innerHTML = rows.map(([k,v]) =>
+    `<tr><td>${k}</td><td>${v}</td></tr>`
+  ).join('');
+}
+
+function updatePatternOverview() {
+  const gid = state.garment;
+  const entry = GARMENTS[state.gender].find(g => g.id === gid);
+  if (!entry) return;
+  const total = entry.blocks.length;
+  const overview = `<b style="color:var(--accent);font-family:var(--mono);font-size:10px">${total} Pattern Pieces</b><br><br>` +
+    entry.blocks.map((b,i) => `${String(i+1).padStart(2,'0')} — ${b}`).join('<br>');
+  document.getElementById('pattern-overview').innerHTML = overview;
+}
+
+function updateGarmentInfo() {
+  const entry = GARMENTS[state.gender].find(g => g.id === state.garment);
+  document.getElementById('garment-info').textContent = entry ? entry.info : '';
+}
+
+function updateHeader() {
+  const entry = GARMENTS[state.gender].find(g => g.id === state.garment);
+  const m = getMeasurements();
+  const w = Math.round(60 + state.build * 12 + (state.height-165)*0.3);
+  document.getElementById('hdr-garment').textContent = `${entry ? entry.name : ''} — ${state.gender.charAt(0).toUpperCase()+state.gender.slice(1)}`;
+  document.getElementById('hdr-dims').textContent = `H: ${m.height}cm · W: ~${w}kg`;
+}
+
+function updateBadge() {
+  const entry = GARMENTS[state.gender].find(g => g.id === state.garment);
+  document.getElementById('badge-garment').innerHTML = `<span>${entry ? entry.name : ''}</span> · ${state.gender}`;
+}
+
+function populateGarmentList() {
+  const sel = document.getElementById('sel-garment');
+  sel.innerHTML = GARMENTS[state.gender].map(g =>
+    `<option value="${g.id}" ${g.id === state.garment ? 'selected' : ''}>${g.name}</option>`
+  ).join('');
+}
+
+function buildColorPalette() {
+  const el = document.getElementById('swatches');
+  el.innerHTML = SWATCHES.map(c =>
+    `<div class="swatch ${c === state.color ? 'active' : ''}" style="background:${c}" onclick="onColorChange('${c}')"></div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════
+// EVENT HANDLERS
+// ═══════════════════════════════════════════════
+function onGenderChange() {
+  state.gender = document.getElementById('sel-gender').value;
+  // Reset garment to first of new gender
+  state.garment = GARMENTS[state.gender][0].id;
+  populateGarmentList();
+  onMeasureChange();
+}
+
+function onMeasureChange() {
+  state.age    = +document.getElementById('sl-age').value;
+  state.height = +document.getElementById('sl-height').value;
+  state.build  = +document.getElementById('sl-build').value;
+  document.getElementById('lbl-age').textContent    = `${state.age} yr`;
+  document.getElementById('lbl-height').textContent = `${state.height} cm`;
+  document.getElementById('lbl-build').textContent  = BUILD_NAMES[state.build];
+  updateMeasurementTable();
+  updateHeader();
+  buildStand();
+  buildScene();
+  if (state.tab === '2d') generatePatterns();
+}
+
+function onGarmentChange() {
+  state.garment = document.getElementById('sel-garment').value;
+  updateGarmentInfo();
+  updatePatternOverview();
+  updateBadge();
+  updateHeader();
+  buildScene();
+  if (state.tab === '2d') generatePatterns();
+}
+
+function onHemChange() {
+  state.hem = +document.getElementById('sl-hem').value;
+  document.getElementById('lbl-hem').textContent = `${state.hem}%`;
+  buildScene();
+}
+
+function onColorChange(c) {
+  state.color = c;
+  document.getElementById('col-picker').value = c;
+  document.getElementById('col-hex').textContent = c.toUpperCase();
+  document.getElementById('col-preview').style.background = c + '20';
+  buildColorPalette();
+  buildScene();
+}
+
+function onMatChange(mat) {
+  state.material = mat;
+  document.querySelectorAll('.mat-card').forEach(el => el.classList.toggle('active', el.dataset.mat === mat));
+  buildScene();
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.getElementById('tab-3d').classList.toggle('active', tab==='3d');
+  document.getElementById('tab-2d').classList.toggle('active', tab==='2d');
+  document.getElementById('wrap-3d').style.display = tab==='3d' ? 'block' : 'none';
+  const vp2d = document.getElementById('wrap-2d');
+  vp2d.style.display = 'none';
+  vp2d.classList.remove('active');
+  if (tab==='2d') {
+    vp2d.style.display = 'flex';
+    vp2d.classList.add('active');
+    generatePatterns();
+  }
+  if (tab==='3d') resizeRenderer();
+}
+
+function toggleRotate() {
+  state.autoRotate = !state.autoRotate;
+  document.getElementById('btn-rot').style.color = state.autoRotate ? 'var(--accent)' : 'var(--text-2)';
+}
+
+function toggleWire() {
+  state.wireframe = !state.wireframe;
+  document.getElementById('btn-wire').style.color = state.wireframe ? 'var(--accent)' : 'var(--text-2)';
+  buildScene();
+}
+
+function resetCam() {
+  camTheta = 0; camPhi = Math.PI/6; camDist = 9;
+  garmentGroup.rotation.y = 0;
+  standGroup.rotation.y   = 0;
+  updateCameraPos();
+}
+
+function exportData() {
+  const m = getMeasurements();
+  const entry = GARMENTS[state.gender].find(g => g.id === state.garment);
+  const data = {
+    client: { gender: state.gender, age: state.age, height: state.height, build: BUILD_NAMES[state.build] },
+    measurements: { bust: m.bust, waist: m.waist, hips: m.hips, shoulder: m.shoulder, inseam: m.inseam },
+    garment: { id: state.garment, name: entry?.name, hemLength: `${state.hem}%` },
+    fabric: { color: state.color, material: state.material },
+    patternPieces: entry?.blocks || [],
+    generated: new Date().toISOString(),
+  };
+  console.log('📐 TailorPro Export:', JSON.stringify(data, null, 2));
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+(function init() {
+  populateGarmentList();
+  buildColorPalette();
+  updateMeasurementTable();
+  updateGarmentInfo();
+  updatePatternOverview();
+  updateBadge();
+  updateHeader();
+
+  // Default picker
+  document.getElementById('col-picker').addEventListener('input', e => onColorChange(e.target.value));
+
+  initThree();
+})();
+</script>
+</body>
+</html>
